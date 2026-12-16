@@ -1,7 +1,7 @@
 {
-  "name": "Stock da Loja",
-  "short_name": "Stock",
-  "description": "Controlo de stock da loja",
+  "name": "Lista de Compras",
+  "short_name": "Compras",
+  "description": "Lista de compras",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

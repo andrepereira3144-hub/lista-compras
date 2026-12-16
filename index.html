@@ -5,183 +5,185 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Stock">
+<meta name="apple-mobile-web-app-title" content="Compras">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Stock da Loja</title>
+<title>Lista de Compras</title>
 <style>
   :root { --bg:#f6f7f9; --card:#fff; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --soft:#f1f5f9;
-          --brand:#b45309; --green:#15803d; --red:#b91c1c; --amber:#d97706; }
+          --brand:#15803d; --red:#b91c1c; --amber:#b45309; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#0b1120; --card:#111827; --ink:#e5e7eb; --muted:#94a3b8; --line:#1f2937; --soft:#1f2937;
-            --brand:#f59e0b; --green:#4ade80; --red:#f87171; --amber:#fbbf24; }
+            --brand:#4ade80; --red:#f87171; --amber:#fbbf24; }
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink);
-         padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
-  header { background:var(--card); border-bottom:1px solid var(--line); padding:calc(12px + env(safe-area-inset-top)) 16px 12px; position:sticky; top:0; z-index:5; }
-  header h1 { margin:0; font-size:18px; font-weight:700; } header h1 span { margin-right:6px; }
-  main { max-width:760px; margin:0 auto; padding:16px; }
-  h2 { font-size:22px; margin:0; } h3 { font-size:16px; margin:0 0 12px; }
+         padding-bottom:calc(150px + env(safe-area-inset-bottom)); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:calc(12px + env(safe-area-inset-top)) 16px 10px; position:sticky; top:0; z-index:5; }
+  header .top { display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:18px; font-weight:700; white-space:nowrap; }
+  #count { text-align:right; font-size:12px; line-height:1.3; margin-left:8px; } header h1 span { margin-right:6px; }
+  .progress { height:6px; background:var(--soft); border-radius:3px; overflow:hidden; margin-top:8px; }
+  .progress > div { height:100%; background:var(--brand); transition:width .2s; }
+  main { max-width:640px; margin:0 auto; padding:14px; }
+  h2 { font-size:20px; margin:0 0 12px; } h3 { font-size:16px; margin:0 0 10px; }
   .sub { color:var(--muted); font-size:13px; }
-  .head { display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
   input, select, button { font:inherit; color:inherit; }
   input, select { padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); width:100%; min-width:0; }
   button { border:0; border-radius:8px; padding:10px 14px; cursor:pointer; background:none; }
   .btn { border:1px solid var(--line); background:var(--card); font-weight:600; }
-  .btn-primary { background:var(--brand); color:#fff; font-weight:600; }
+  .btn-sm { padding:6px 10px; font-size:13px; }
+  .btn-primary { background:var(--brand); color:#fff; font-weight:700; }
+  @media (prefers-color-scheme: dark) { .btn-primary { color:#052e16; } }
   .btn-danger { color:var(--red); border:1px solid var(--line); }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
-  @media (min-width:640px) { .kpis { grid-template-columns:repeat(4,1fr); } }
-  .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
-  .kpi .lbl { font-size:13px; color:var(--muted); font-weight:600; }
-  .kpi .val { font-size:22px; font-weight:700; margin-top:6px; font-variant-numeric:tabular-nums; }
-  .c-green { color:var(--green); } .c-red { color:var(--red); } .c-amber { color:var(--amber); }
-  .num { font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap; }
-  .item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); cursor:pointer; }
-  .item:last-child { border-bottom:0; }
-  .item .nm { font-weight:600; } .item .meta { font-size:12px; color:var(--muted); }
-  .item .r { text-align:right; }
-  .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
-  .b-low { background:#fef3c7; color:#92400e; } .b-out { background:#fee2e2; color:#991b1b; } .b-neg { background:#991b1b; color:#fff; }
-  .group { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:14px 0 2px; }
-  .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
-  .check { display:flex; gap:8px; align-items:center; font-size:14px; margin-top:10px; }
-  .check input { width:auto; }
-  .empty { text-align:center; color:var(--muted); padding:20px 0; }
-  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; font-weight:600; }
-  .fab { position:fixed; right:18px; bottom:calc(84px + env(safe-area-inset-bottom)); width:56px; height:56px; border-radius:50%;
-         background:var(--brand); color:#fff; font-size:30px; line-height:1; box-shadow:0 6px 18px rgba(0,0,0,.2); z-index:6; padding:0; }
+  .add2 { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px; }
+  .add3 { display:grid; grid-template-columns:70px 84px 1fr; gap:8px; margin-top:8px; }
+  .lbl-mini { font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; margin:0 0 3px 2px; display:block; }
+  .qty-in { text-align:center; padding:10px 4px; }
+  .cat { background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+  .cat-head { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--soft); cursor:pointer; user-select:none; }
+  .cat-head b { font-size:14px; } .cat-head .sub { font-size:12px; }
+  .cat-head .arrow { display:inline-block; transition:transform .15s; margin-right:6px; color:var(--muted); }
+  .cat.closed .arrow { transform:rotate(-90deg); } .cat.closed .rows { display:none; }
+  .cols { display:grid; grid-template-columns:38px 1fr 52px 62px 26px; gap:6px; padding:4px 10px 2px; font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; }
+  .it { display:grid; grid-template-columns:38px 1fr 52px 62px 26px; gap:6px; align-items:center; padding:6px 10px; border-top:1px solid var(--line); }
+  .it .chk { width:30px; height:30px; border:2px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; margin:auto; cursor:pointer; font-size:18px; color:#fff; padding:0; }
+  .it.on .chk { background:var(--brand); border-color:var(--brand); }
+  .it .nm { cursor:pointer; padding:6px 0; word-break:break-word; }
+  .it.on .nm { text-decoration:line-through; color:var(--muted); }
+  .it .q, .it .p { text-align:center; padding:6px 2px; font-size:14px; }
+  .it .lt { display:block; font-size:11px; color:var(--muted); }
+  .total-box { background:var(--soft); border-radius:10px; padding:10px 12px; margin:10px 0; }
+  .total-box .l { display:flex; justify-content:space-between; padding:3px 0; font-size:14px; }
+  .total-box .big { font-size:20px; font-weight:800; }
+  .it .x { color:var(--muted); font-size:16px; padding:6px 0; }
+  .empty { text-align:center; color:var(--muted); padding:30px 10px; }
+  .closebar { position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); padding:10px 14px; background:linear-gradient(transparent, var(--bg) 30%); z-index:4; }
+  .closebar > div { max-width:640px; margin:0 auto; display:flex; gap:8px; }
+  .closebar button { padding:14px; }
   nav { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line); display:flex; z-index:6; padding-bottom:env(safe-area-inset-bottom); }
   nav button { flex:1; color:var(--muted); padding:8px 0 10px; font-size:11px; border-radius:0; }
   nav button span { display:block; font-size:19px; margin-bottom:2px; }
   nav button.on { color:var(--brand); font-weight:700; }
   .tab { display:none; } .tab.on { display:block; }
-  dialog { border:0; border-radius:16px; padding:18px; width:min(94vw,460px); max-height:90vh; background:var(--card); color:var(--ink); }
+  body.no-list .closebar { display:none; }
+  dialog { border:0; border-radius:16px; padding:18px; width:min(94vw,440px); max-height:88vh; background:var(--card); color:var(--ink); }
   dialog::backdrop { background:rgba(0,0,0,.45); }
-  .type-toggle { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-  .type-toggle button { border-radius:0; padding:12px; font-weight:700; }
-  .type-toggle button.on[data-t=in] { background:var(--green); color:#fff; }
-  .type-toggle button.on[data-t=out] { background:var(--red); color:#fff; }
-  input.big { font-size:28px; font-weight:700; text-align:right; }
-  .hint { font-size:13px; margin-top:6px; }
-  .toast { position:fixed; left:50%; bottom:150px; transform:translateX(-50%); background:var(--ink); color:var(--bg);
-           padding:10px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:20; }
+  .missing { background:#fef3c7; color:#78350f; border-radius:10px; padding:10px 12px; margin:10px 0; font-size:14px; max-height:40vh; overflow:auto; }
+  @media (prefers-color-scheme: dark) { .missing { background:#422006; color:#fde68a; } }
+  .missing b { display:block; margin-top:6px; font-size:12px; text-transform:uppercase; opacity:.8; }
+  .stack { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .toast { position:fixed; left:50%; bottom:170px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:20; white-space:nowrap; }
   .toast.on { opacity:1; }
-  .note { font-size:12px; color:var(--muted); margin-top:10px; }
-  .hist { max-height:260px; overflow:auto; margin-top:8px; border-top:1px solid var(--line); }
-  .hist .item { cursor:default; font-size:13px; padding:8px 0; }
-  .catrow { display:flex; gap:8px; margin-bottom:6px; }
-  .catrow button { flex:0 0 44px; }
+  .hist { border-bottom:1px solid var(--line); padding:12px 0; }
+  .hist:last-child { border-bottom:0; }
+  .hist .l { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .hist .det { font-size:13px; color:var(--muted); margin-top:6px; }
+  .catrow { display:grid; grid-template-columns:1fr 36px 36px 36px; gap:6px; margin-bottom:6px; }
+  .catrow button { padding:0; }
+  .check { display:flex; gap:8px; align-items:center; font-size:14px; } .check input { width:auto; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; font-weight:600; }
 </style>
 </head>
 <body>
-<header><h1><span>📦</span>Stock da Loja</h1></header>
+<header>
+  <div class="top"><h1><span>🛒</span>Lista de Compras</h1><span class="sub" id="count"></span></div>
+  <div class="progress"><div id="bar"></div></div>
+</header>
 
 <main>
-  <!-- ============ STOCK DO DIA ============ -->
-  <section id="tab-stock" class="tab on">
-    <div class="head">
-      <div><h2>Stock</h2><div class="sub" id="s-sub"></div></div>
-      <input type="date" id="s-date" style="width:auto;font-weight:600">
-    </div>
-    <div class="kpis" id="s-kpis"></div>
+  <!-- ============ LISTA ============ -->
+  <section id="tab-lista" class="tab on">
     <div class="card">
-      <input id="s-search" placeholder="Pesquisar artigo…">
-      <div class="filters"><select id="s-cat"></select>
-        <select id="s-show"><option value="">Todos os artigos</option><option value="low">Abaixo do mínimo</option><option value="zero">Sem stock</option><option value="pos">Com stock</option></select></div>
+      <div class="add2" style="margin-top:0;grid-template-columns:1fr 1fr">
+        <div><span class="lbl-mini">Categoria</span><select id="in-cat"></select></div>
+        <div><span class="lbl-mini">Produto</span><select id="in-prod"></select></div>
+      </div>
+      <input id="in-name" placeholder="Nome do novo artigo" autocomplete="off" enterkeyhint="done" style="margin-top:8px" hidden>
+      <div class="add3">
+        <div><span class="lbl-mini">Qtd</span><input id="in-qty" class="qty-in" placeholder="1" autocomplete="off"></div>
+        <div><span class="lbl-mini">€ / un.</span><input id="in-price" class="qty-in" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        <div><span class="lbl-mini">&nbsp;</span><button class="btn-primary" id="in-add" style="width:100%">Adicionar</button></div>
+      </div>
     </div>
-    <div class="card"><div id="s-list"></div></div>
-    <div class="card"><h3 id="s-day-title">Movimentos do dia</h3><div id="s-day"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px">
+      <label class="check" style="margin:0;font-weight:400;color:var(--ink)"><input type="checkbox" id="hide-done"> Esconder o que já está no carrinho</label>
+      <button class="btn btn-sm" id="btn-share">↗ Partilhar</button>
+    </div>
+    <div id="list"></div>
   </section>
 
-  <!-- ============ MOVIMENTOS ============ -->
-  <section id="tab-mov" class="tab">
-    <div class="head">
-      <div><h2>Movimentos</h2><div class="sub" id="m-count"></div></div>
-    </div>
-    <div class="card">
-      <input id="m-search" placeholder="Pesquisar artigo ou nota…">
-      <div class="filters"><select id="m-type"><option value="">Entradas e saídas</option><option value="in">Só entradas</option><option value="out">Só saídas</option></select>
-        <select id="m-cat"></select></div>
-      <div class="grid2" style="margin-top:8px"><div><label style="margin-top:0">De</label><input type="date" id="m-from"></div><div><label style="margin-top:0">Até</label><input type="date" id="m-to"></div></div>
-    </div>
-    <div class="card"><div id="m-totals" class="sub" style="margin-bottom:6px"></div><div id="m-list"></div></div>
-  </section>
-
-  <!-- ============ ARTIGOS ============ -->
-  <section id="tab-art" class="tab">
-    <div class="head">
-      <div><h2>Artigos</h2><div class="sub" id="a-count"></div></div>
-      <button class="btn" id="a-new">+ Novo artigo</button>
-    </div>
-    <div class="card"><input id="a-search" placeholder="Pesquisar…"><select id="a-cat" style="margin-top:8px"></select></div>
-    <div class="card"><div id="a-list"></div></div>
+  <!-- ============ HISTÓRICO ============ -->
+  <section id="tab-hist" class="tab">
+    <h2>Histórico</h2>
+    <div class="card"><div id="hist"></div></div>
   </section>
 
   <!-- ============ DEFINIÇÕES ============ -->
   <section id="tab-def" class="tab">
-    <div class="head"><h2>Definições</h2></div>
+    <h2>Definições</h2>
     <div class="card">
       <h3>Categorias</h3>
-      <div id="d-cats"></div>
-      <div class="catrow"><input id="d-new-cat" placeholder="Nova categoria"><button class="btn" id="d-add-cat" style="flex:0 0 auto">Adicionar</button></div>
+      <div class="sub" style="margin-bottom:10px">A ordem das categorias é a ordem da lista. Põe-nas pela ordem em que percorres o supermercado.</div>
+      <div id="cats"></div>
+      <div class="add2"><input id="new-cat" placeholder="Nova categoria"><button class="btn" id="add-cat">Adicionar</button></div>
     </div>
     <div class="card">
-      <h3>Cópias e exportação</h3>
-      <div class="sub">Os dados ficam só neste telemóvel. Faz uma cópia regularmente e guarda-a fora do telemóvel.</div>
-      <div class="grid2" style="margin-top:10px"><button class="btn" id="d-backup">Fazer cópia (JSON)</button><button class="btn" id="d-restore">Restaurar cópia</button></div>
-      <div class="grid2" style="margin-top:8px"><button class="btn" id="d-csv-stock">Stock do dia (CSV)</button><button class="btn" id="d-csv-mov">Movimentos (CSV)</button></div>
-      <input type="file" id="d-file" accept=".json,application/json" hidden>
-      <div class="note" id="d-last"></div>
+      <h3>Produtos por categoria</h3>
+      <div class="sub">São os produtos que aparecem na lista de escolha. Um por linha. Os artigos novos que adicionares na lista entram aqui automaticamente.</div>
+      <select id="cg-cat" style="margin-top:10px"></select>
+      <textarea id="cg-list" rows="10" style="width:100%;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;color:inherit"></textarea>
+      <button class="btn" id="cg-save" style="width:100%;margin-top:8px">Guardar produtos desta categoria</button>
     </div>
-    <div class="card"><button class="btn-danger" id="d-wipe" style="width:100%">Apagar todos os dados</button></div>
+    <div class="card">
+      <h3>Preços memorizados</h3>
+      <div class="sub">A app guarda o último preço unitário de cada produto e volta a usá-lo da próxima vez.</div>
+      <div id="known-count" class="sub" style="margin-top:6px"></div>
+      <button class="btn" id="clear-known" style="width:100%;margin-top:8px">Esquecer preços memorizados</button>
+    </div>
+    <div class="card">
+      <h3>Cópia de segurança</h3>
+      <div class="add2" style="grid-template-columns:1fr 1fr"><button class="btn" id="backup">Fazer cópia</button><button class="btn" id="restore">Restaurar</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="card"><button class="btn-danger" id="wipe" style="width:100%">Apagar todos os dados</button></div>
   </section>
 </main>
 
-<button class="fab" id="fab" aria-label="Novo movimento">+</button>
+<div class="closebar"><div>
+  <button class="btn" id="btn-clear-done" style="flex:0 0 auto" title="Retirar da lista o que já está no carrinho">🧹</button>
+  <button class="btn-primary" id="btn-close" style="flex:1">✓ Fechar lista</button>
+</div></div>
 
 <nav>
-  <button data-tab="stock" class="on"><span>▦</span>Stock</button>
-  <button data-tab="mov"><span>⇅</span>Movimentos</button>
-  <button data-tab="art"><span>🏷</span>Artigos</button>
+  <button data-tab="lista" class="on"><span>☑</span>Lista</button>
+  <button data-tab="hist"><span>🕘</span>Histórico</button>
   <button data-tab="def"><span>⚙</span>Definições</button>
 </nav>
 
-<!-- Movimento -->
-<dialog id="dlg-mov">
-  <h3 id="mv-title">Novo movimento</h3>
-  <div class="type-toggle"><button data-t="in">▲ Entrada</button><button data-t="out">▼ Saída</button></div>
-  <label>Artigo</label>
-  <input id="mv-find" placeholder="Escreve para procurar…" autocomplete="off">
-  <select id="mv-art" size="5" style="margin-top:6px"></select>
-  <div class="hint sub" id="mv-stock"></div>
-  <div class="grid2"><div><label>Quantidade</label><input id="mv-qty" class="big" inputmode="decimal" placeholder="0"></div>
-    <div><label>Data</label><input id="mv-date" type="date"></div></div>
-  <label>Nota (opcional)</label><input id="mv-note" placeholder="ex.: fornecedor, fatura, cliente">
-  <div style="display:flex;gap:8px;margin-top:18px">
-    <button class="btn-danger" id="mv-del" hidden>Apagar</button>
-    <button class="btn" id="mv-cancel" style="flex:1">Cancelar</button>
-    <button class="btn-primary" id="mv-save" style="flex:1">Guardar</button>
-  </div>
+
+<!-- Fechar lista -->
+<dialog id="dlg-close">
+  <h3 id="cl-title"></h3>
+  <div id="cl-body"></div>
+  <div class="stack" id="cl-actions"></div>
 </dialog>
 
-<!-- Artigo -->
-<dialog id="dlg-art">
-  <h3 id="ar-title">Novo artigo</h3>
-  <label>Nome</label><input id="ar-name" placeholder="ex.: Ração cão adulto 15 kg">
-  <div class="grid2"><div><label>Categoria</label><select id="ar-cat"></select></div>
-    <div><label>Unidade</label><select id="ar-unit"><option>un</option><option>kg</option><option>L</option><option>saco</option><option>cx</option><option>m</option></select></div></div>
-  <div class="grid2"><div><label>Referência (opcional)</label><input id="ar-ref" placeholder="código / EAN"></div>
-    <div><label>Stock mínimo</label><input id="ar-min" inputmode="decimal" placeholder="opcional"></div></div>
-  <div id="ar-extra"></div>
+<!-- Editar artigo -->
+<dialog id="dlg-edit">
+  <h3>Editar artigo</h3>
+  <label>Nome</label><input id="ed-name">
+  <label>Categoria</label><select id="ed-cat"></select>
+  <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div><label>Quantidade</label><input id="ed-qty" class="qty-in"></div>
+    <div><label>Preço unitário (€)</label><input id="ed-price" class="qty-in" inputmode="decimal"></div>
+  </div>
   <div style="display:flex;gap:8px;margin-top:18px">
-    <button class="btn-danger" id="ar-del" hidden>Apagar</button>
-    <button class="btn" id="ar-cancel" style="flex:1">Cancelar</button>
-    <button class="btn-primary" id="ar-save" style="flex:1">Guardar</button>
+    <button class="btn-danger" id="ed-del">Apagar</button>
+    <button class="btn" id="ed-cancel" style="flex:1">Cancelar</button>
+    <button class="btn-primary" id="ed-save" style="flex:1">Guardar</button>
   </div>
 </dialog>
 
@@ -189,271 +191,306 @@
 
 <script>
 /* ================= DADOS =================
-   articles: { id, name, cat, unit, ref, min }
-   moves:    { id, art, type:"in"|"out", qty, date, note, created }
-   O stock de um artigo numa data = soma das entradas − soma das saídas até essa data (inclusive). */
-const KEY = "stock-loja.v1";
-const defaults = () => ({ version:1, cats:["Rações","Acessórios","Higiene","Petiscos","Agricultura","Outros"], articles:[], moves:[], lastBackup:null });
-function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.articles)) return Object.assign(defaults(), d); } catch (e) {} return defaults(); }
-let db = load();
-const save = () => localStorage.setItem(KEY, JSON.stringify(db));
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-
-/* ================= UTILITÁRIOS ================= */
+   items:   artigos da lista atual { id, name, qty, price, cat, done }
+   catalog: produtos por categoria (lista de escolha) { categoria: [nomes] }
+   known:   memória por produto { chave: { name, cat, price } }
+   history: listas fechadas { date, bought, missing, kept, total } */
+const KEY = "lista-compras.v1";
+const CATALOG = {
+  "Frutas e legumes": ["Abacate","Alface","Alho","Ananás","Banana","Batata","Batata-doce","Brócolos","Cebola","Cenoura","Coentros","Cogumelos","Courgette","Espinafres","Kiwi","Laranja","Limão","Maçã","Melão","Morangos","Pepino","Pera","Pimento","Salsa","Tomate","Uvas"],
+  "Padaria": ["Bolo","Broa","Croissants","Pão","Pão de forma","Pão de leite","Tostas"],
+  "Talho e peixaria": ["Bacalhau","Bifes de peru","Camarão","Carne picada","Dourada","Entrecosto","Febras de porco","Frango inteiro","Hambúrgueres","Peito de frango","Pescada","Robalo","Salmão","Salsichas frescas","Sardinhas"],
+  "Charcutaria e queijos": ["Chouriço","Fiambre","Mozzarella","Paio","Presunto","Queijo flamengo","Queijo fresco","Queijo ralado","Requeijão"],
+  "Laticínios e ovos": ["Bebida vegetal","Iogurtes","Iogurtes líquidos","Kefir","Leite","Manteiga","Natas","Ovos"],
+  "Mercearia": ["Açúcar","Arroz","Atum","Azeite","Batatas fritas","Bolachas","Cacau","Café","Caldos","Cereais","Chá","Chocolate","Compota","Especiarias","Esparguete","Farinha","Feijão","Frutos secos","Grão","Ketchup","Maionese","Massa","Mel","Mostarda","Óleo","Polpa de tomate","Sal","Vinagre"],
+  "Congelados": ["Batata frita congelada","Camarão congelado","Douradinhos","Ervilhas","Espinafres congelados","Gelados","Legumes congelados","Pescada congelada","Pizza"],
+  "Bebidas": ["Água","Água com gás","Cerveja","Leite achocolatado","Refrigerantes","Sumo","Vinho branco","Vinho tinto"],
+  "Higiene": ["Algodão","Amaciador cabelo","Champô","Cotonetes","Creme hidratante","Desodorizante","Escova de dentes","Fraldas","Gel de banho","Lâminas","Lenços","Papel higiénico","Pasta de dentes","Pensos","Toalhitas"],
+  "Limpeza": ["Amaciador roupa","Desengordurante","Detergente loiça","Detergente roupa","Esponjas","Guardanapos","Lixívia","Limpa-vidros","Papel de alumínio","Pastilhas máquina loiça","Película aderente","Rolo de cozinha","Sacos do lixo"],
+  "Animais": ["Areia gato","Comida húmida","Ração cão","Ração gato","Snacks animais"],
+  "Outros": ["Lâmpadas","Pilhas","Velas"]
+};
+const defaults = () => ({ version:2, cats:Object.keys(CATALOG), catalog:JSON.parse(JSON.stringify(CATALOG)),
+  items:[], known:{}, history:[], collapsed:[], hideDone:false });
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.items)) {
+      const x = Object.assign(defaults(), d);
+      if (!d.catalog) { // vem da versão 1: junta o catálogo e os artigos já usados
+        x.catalog = {}; x.cats.forEach(c => x.catalog[c] = [...(CATALOG[c] || [])]);
+        Object.values(x.known).forEach(k => addToCatalog(k.name, k.cat, x));
+        x.items.forEach(i => addToCatalog(i.name, i.cat, x));
+      }
+      x.version = 2; return x;
+    } } catch (e) {}
+  return defaults();
+}
+function addToCatalog(name, cat, d = db) {
+  const l = d.catalog[cat] = d.catalog[cat] || [];
+  if (!l.some(n => norm(n) === norm(name))) { l.push(name); l.sort((a, b) => a.localeCompare(b, "pt")); }
+}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const r3 = v => Math.round(v * 1000) / 1000;
-const qfmt = v => r3(v).toLocaleString("pt-PT", { maximumFractionDigits:3 });
-const parseQty = s => { const v = parseFloat(String(s).replace(/\s/g,"").replace(",", ".")); return isFinite(v) ? r3(v) : NaN; };
-const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
-const fmtDate = iso => iso.split("-").reverse().join("/");
+const norm = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+let db = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+save();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-const artById = id => db.articles.find(a => a.id === id);
-const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-const byName = (a, b) => a.name.localeCompare(b.name, "pt");
-function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2000); }
-function stockAt(artId, date, excludeId) {
-  let s = 0;
-  for (const m of db.moves) if (m.art === artId && m.date <= date && m.id !== excludeId) s += m.type === "in" ? m.qty : -m.qty;
-  return r3(s);
-}
-function status(a, st) {
-  if (st < 0) return `<span class="badge b-neg">negativo</span>`;
-  if (st === 0) return `<span class="badge b-out">sem stock</span>`;
-  if (a.min != null && st <= a.min) return `<span class="badge b-low">abaixo do mínimo</span>`;
-  return "";
-}
-const catOptions = (all, sel) => (all ? `<option value="">${all}</option>` : "") + db.cats.map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join("");
-function keepSelect(el, html) { const v = el.value; el.innerHTML = html; el.value = v; if (el.value !== v) el.value = el.options[0]?.value ?? ""; }
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+const catOpts = sel => db.cats.map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join("");
+const fmtDT = ts => new Date(ts).toLocaleString("pt-PT", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
+const eur = v => v.toLocaleString("pt-PT", { style:"currency", currency:"EUR" });
+const priceStr = v => v == null ? "" : v.toFixed(2).replace(".", ",");
+const parsePrice = s => { const t = String(s ?? "").trim(); if (!t) return null; const v = parseFloat(t.replace(/[€\s]/g, "").replace(",", ".")); return isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : NaN; };
+// Quantidade é texto livre ("6", "1,5 kg", "2 L"): para o total usa-se o número do início; sem número conta 1
+const qtyNum = q => { const m = String(q || "").match(/^\s*(\d+(?:[.,]\d+)?)/); return m ? parseFloat(m[1].replace(",", ".")) : 1; };
+const lineTotal = i => i.price != null ? Math.round(qtyNum(i.qty) * i.price * 100) / 100 : null;
+const sumTotal = l => Math.round(l.reduce((s, i) => s + (lineTotal(i) || 0), 0) * 100) / 100;
+const itemLabel = i => i.qty ? `${i.name} (${i.qty})` : i.name;
+const missingItems = () => db.items.filter(i => !i.done);
+const catOrder = c => { const k = db.cats.indexOf(c); return k < 0 ? 999 : k; };
+function remember(i) { db.known[norm(i.name)] = { name:i.name, cat:i.cat, price:i.price ?? db.known[norm(i.name)]?.price ?? null }; addToCatalog(i.name, i.cat); }
 
-/* ================= STOCK DO DIA ================= */
-$("#s-date").value = todayISO();
-["#s-date","#s-search","#s-cat","#s-show"].forEach(s => $(s).addEventListener("input", renderStock));
-function renderStock() {
-  const date = $("#s-date").value || todayISO();
-  keepSelect($("#s-cat"), catOptions("Todas as categorias"));
-  const rows = db.articles.map(a => ({ a, st:stockAt(a.id, date) }));
-  const low = rows.filter(x => x.st > 0 && x.a.min != null && x.st <= x.a.min).length;
-  const zero = rows.filter(x => x.st <= 0).length;
-  const dayMoves = db.moves.filter(m => m.date === date);
-  $("#s-sub").textContent = date === todayISO() ? "Stock de hoje" : `Stock no fim do dia ${fmtDate(date)}`;
-  $("#s-kpis").innerHTML = `<div class="kpi"><div class="lbl">Artigos</div><div class="val">${db.articles.length}</div></div>
-    <div class="kpi"><div class="lbl">Com stock</div><div class="val c-green">${rows.filter(x => x.st > 0).length}</div></div>
-    <div class="kpi"><div class="lbl">Abaixo do mínimo</div><div class="val c-amber">${low}</div></div>
-    <div class="kpi"><div class="lbl">Sem stock</div><div class="val c-red">${zero}</div></div>`;
-  const q = norm($("#s-search").value), cat = $("#s-cat").value, show = $("#s-show").value;
-  const list = rows.filter(x => (!q || norm(x.a.name + " " + x.a.ref).includes(q)) && (!cat || x.a.cat === cat)
-    && (!show || (show === "low" ? x.a.min != null && x.st <= x.a.min : show === "zero" ? x.st <= 0 : x.st > 0)))
-    .sort((x, y) => db.cats.indexOf(x.a.cat) - db.cats.indexOf(y.a.cat) || byName(x.a, y.a));
-  let html = "", g = null;
-  list.forEach(x => {
-    if (x.a.cat !== g) { g = x.a.cat; html += `<div class="group">${esc(g)}</div>`; }
-    html += `<div class="item" data-art="${x.a.id}"><div><div class="nm">${esc(x.a.name)}${status(x.a, x.st)}</div>
-      <div class="meta">${x.a.ref ? esc(x.a.ref) + " · " : ""}${x.a.min != null ? "mín. " + qfmt(x.a.min) : ""}</div></div>
-      <div class="r"><span class="num ${x.st < 0 ? "c-red" : ""}" style="font-size:17px">${qfmt(x.st)}</span> <span class="sub">${esc(x.a.unit)}</span></div></div>`;
-  });
-  $("#s-list").innerHTML = html || `<div class="empty">${db.articles.length ? "Nenhum artigo com estes filtros" : "Ainda não há artigos. Cria-os no separador Artigos."}</div>`;
-  $("#s-day-title").textContent = `Movimentos de ${fmtDate(date)}`;
-  $("#s-day").innerHTML = dayMoves.length ? sortMoves(dayMoves).map(moveHtml).join("") : `<div class="empty">Sem movimentos neste dia</div>`;
+/* ================= ADICIONAR ================= */
+function fillProducts(keep) {
+  const cat = $("#in-cat").value, prev = keep ? $("#in-prod").value : "";
+  const inList = new Set(db.items.filter(i => !i.done).map(i => norm(i.name)));
+  const prods = db.catalog[cat] || [];
+  $("#in-prod").innerHTML = `<option value="">— escolhe —</option>` + prods.map(p => { const k = db.known[norm(p)];
+    return `<option value="${esc(p)}">${esc(p)}${k?.price != null ? " · " + priceStr(k.price) + " €" : ""}${inList.has(norm(p)) ? " ✓" : ""}</option>`; }).join("") +
+    `<option value="__new">✏️ Outro artigo…</option>`;
+  $("#in-prod").value = prev;
+  onProduct();
 }
+function onProduct() {
+  const v = $("#in-prod").value;
+  $("#in-name").hidden = v !== "__new";
+  if (v === "__new") { setTimeout(() => $("#in-name").focus(), 30); return; }
+  const k = v && db.known[norm(v)];
+  $("#in-price").value = k?.price != null ? priceStr(k.price) : "";
+}
+$("#in-cat").onchange = () => fillProducts(false);
+$("#in-prod").onchange = onProduct;
+function addItem() {
+  const sel = $("#in-prod").value;
+  const name = sel === "__new" ? $("#in-name").value.trim() : sel;
+  if (!name) { toast(sel === "__new" ? "Escreve o nome do artigo" : "Escolhe um produto"); (sel === "__new" ? $("#in-name") : $("#in-prod")).focus(); return; }
+  const price = parsePrice($("#in-price").value);
+  if (Number.isNaN(price)) { toast("Preço inválido"); return; }
+  const qty = $("#in-qty").value.trim(), cat = $("#in-cat").value;
+  const ex = db.items.find(i => norm(i.name) === norm(name));
+  if (ex) { ex.done = false; if (qty) ex.qty = qty; if (price != null) ex.price = price; ex.cat = cat; toast(`"${ex.name}" já estava na lista`); remember(ex); }
+  else { const it = { id:uid(), name, qty, price, cat, done:false }; db.items.push(it); remember(it); toast(`+ ${name}`); }
+  db.collapsed = db.collapsed.filter(c => c !== cat);
+  $("#in-name").value = ""; $("#in-qty").value = ""; save(); render(); fillProducts(false);
+}
+$("#in-add").onclick = addItem;
+["#in-name","#in-qty","#in-price"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addItem(); } }));
 
-/* ================= MOVIMENTOS ================= */
-const sortMoves = a => [...a].sort((x, y) => y.date.localeCompare(x.date) || (y.created || 0) - (x.created || 0));
-function moveHtml(m) {
-  const a = artById(m.art) || { name:"(artigo apagado)", unit:"" };
-  const isIn = m.type === "in";
-  return `<div class="item" data-move="${m.id}"><div><div class="nm">${isIn ? "▲" : "▼"} ${esc(a.name)}</div>
-    <div class="meta">${fmtDate(m.date)}${m.note ? " · " + esc(m.note) : ""}</div></div>
-    <div class="r num ${isIn ? "c-green" : "c-red"}">${isIn ? "+" : "−"}${qfmt(m.qty)} <span class="sub">${esc(a.unit)}</span></div></div>`;
+/* ================= LISTA ================= */
+$("#hide-done").onchange = e => { db.hideDone = e.target.checked; save(); renderList(); };
+function renderList() {
+  const total = db.items.length, done = db.items.filter(i => i.done);
+  const est = sumTotal(db.items);
+  $("#count").textContent = total ? `${done.length} de ${total} no carrinho${est ? " · ~" + eur(est) : ""}` : "";
+  $("#bar").style.width = total ? (done.length / total * 100) + "%" : "0";
+  $("#hide-done").checked = db.hideDone;
+  if (!total) { $("#list").innerHTML = `<div class="empty">A lista está vazia.<br>Escolhe a categoria e o produto em cima.</div>`; return; }
+  const cats = [...new Set(db.items.map(i => i.cat))].sort((a, b) => catOrder(a) - catOrder(b));
+  $("#list").innerHTML = cats.map(c => {
+    const all = db.items.filter(i => i.cat === c), d = all.filter(i => i.done).length, sub = sumTotal(all);
+    const shown = all.filter(i => !db.hideDone || !i.done).sort((a, b) => a.done - b.done || a.name.localeCompare(b.name, "pt"));
+    if (!shown.length) return "";
+    const closed = db.collapsed.includes(c);
+    return `<div class="cat ${closed ? "closed" : ""}"><div class="cat-head" data-cat="${esc(c)}"><b><span class="arrow">▾</span>${esc(c)}</b>
+      <span class="sub">${sub ? eur(sub) + " · " : ""}${d}/${all.length}${d === all.length ? " ✓" : ""}</span></div>
+      <div class="rows"><div class="cols"><span style="text-align:center">🛒</span><span>Artigo</span><span style="text-align:center">Qtd</span><span style="text-align:center">€/un.</span><span></span></div>
+      ${shown.map(i => { const lt = lineTotal(i);
+        return `<div class="it ${i.done ? "on" : ""}" data-id="${i.id}">
+        <button class="chk" data-act="toggle" aria-label="No carrinho">${i.done ? "✓" : ""}</button>
+        <div class="nm" data-act="toggle">${esc(i.name)}${lt != null && qtyNum(i.qty) !== 1 ? `<span class="lt">= ${eur(lt)}</span>` : ""}</div>
+        <input class="q" data-act="qty" value="${esc(i.qty)}" placeholder="1" autocomplete="off">
+        <input class="p" data-act="price" value="${priceStr(i.price)}" placeholder="—" inputmode="decimal" autocomplete="off">
+        <button class="x" data-act="edit" aria-label="Editar">⋯</button></div>`; }).join("")}</div></div>`;
+  }).join("") || `<div class="empty">Está tudo no carrinho 🎉</div>`;
 }
-["#m-search","#m-type","#m-cat","#m-from","#m-to"].forEach(s => $(s).addEventListener("input", renderMov));
-function renderMov() {
-  keepSelect($("#m-cat"), catOptions("Todas as categorias"));
-  const q = norm($("#m-search").value), ty = $("#m-type").value, cat = $("#m-cat").value, from = $("#m-from").value, to = $("#m-to").value;
-  const list = sortMoves(db.moves.filter(m => { const a = artById(m.art);
-    return (!ty || m.type === ty) && (!cat || a?.cat === cat) && (!from || m.date >= from) && (!to || m.date <= to)
-      && (!q || norm(`${a?.name} ${a?.ref} ${m.note}`).includes(q)); }));
-  $("#m-count").textContent = `${list.length} de ${db.moves.length} movimentos`;
-  const ins = list.filter(m => m.type === "in").length;
-  $("#m-totals").textContent = list.length ? `${ins} entradas · ${list.length - ins} saídas` : "";
-  const shown = list.slice(0, 300);
-  $("#m-list").innerHTML = shown.length ? shown.map(moveHtml).join("") + (list.length > 300 ? `<div class="note">A mostrar os 300 mais recentes. Usa os filtros para ver outros.</div>` : "")
-    : `<div class="empty">Sem movimentos</div>`;
-}
+$("#list").addEventListener("click", e => {
+  const h = e.target.closest(".cat-head");
+  if (h) { const c = h.dataset.cat; db.collapsed = db.collapsed.includes(c) ? db.collapsed.filter(x => x !== c) : [...db.collapsed, c]; save(); renderList(); return; }
+  const row = e.target.closest(".it"), act = e.target.closest("[data-act]")?.dataset.act; if (!row || !act) return;
+  const it = db.items.find(i => i.id === row.dataset.id);
+  if (act === "toggle") { it.done = !it.done; save(); renderList(); if (navigator.vibrate && it.done) navigator.vibrate(15); }
+  if (act === "edit") openEdit(it.id);
+});
+$("#list").addEventListener("change", e => {
+  const row = e.target.closest(".it"); if (!row) return;
+  const it = db.items.find(i => i.id === row.dataset.id);
+  if (e.target.matches(".q")) it.qty = e.target.value.trim();
+  if (e.target.matches(".p")) { const p = parsePrice(e.target.value); if (Number.isNaN(p)) { toast("Preço inválido"); renderList(); return; } it.price = p; remember(it); }
+  save(); renderList(); fillProducts(true);
+});
 
-/* ================= ARTIGOS ================= */
-["#a-search","#a-cat"].forEach(s => $(s).addEventListener("input", renderArt));
-function renderArt() {
-  keepSelect($("#a-cat"), catOptions("Todas as categorias"));
-  const q = norm($("#a-search").value), cat = $("#a-cat").value, t = todayISO();
-  const list = db.articles.filter(a => (!q || norm(a.name + " " + a.ref).includes(q)) && (!cat || a.cat === cat)).sort(byName);
-  $("#a-count").textContent = `${db.articles.length} artigos`;
-  $("#a-list").innerHTML = list.map(a => { const st = stockAt(a.id, t);
-    return `<div class="item" data-art="${a.id}"><div><div class="nm">${esc(a.name)}</div><div class="meta">${esc(a.cat)}${a.ref ? " · " + esc(a.ref) : ""}</div></div>
-      <div class="r"><span class="num">${qfmt(st)}</span> <span class="sub">${esc(a.unit)}</span></div></div>`; }).join("")
-    || `<div class="empty">${db.articles.length ? "Nenhum artigo encontrado" : "Cria o primeiro artigo em “+ Novo artigo”."}</div>`;
+/* ================= EDITAR ================= */
+let edId = null;
+function openEdit(id) {
+  const it = db.items.find(i => i.id === id); edId = id;
+  $("#ed-name").value = it.name; $("#ed-qty").value = it.qty || ""; $("#ed-price").value = priceStr(it.price); $("#ed-cat").innerHTML = catOpts(it.cat);
+  $("#dlg-edit").showModal();
 }
-
-/* ================= FORMULÁRIO: ARTIGO ================= */
-let artEdit = null;
-function openArt(id) {
-  const a = id ? artById(id) : null; artEdit = a?.id || null;
-  $("#ar-title").textContent = a ? "Editar artigo" : "Novo artigo";
-  $("#ar-cat").innerHTML = catOptions(null, a?.cat || $("#a-cat").value || db.cats[0]);
-  $("#ar-name").value = a?.name || ""; $("#ar-unit").value = a?.unit || "un"; $("#ar-ref").value = a?.ref || "";
-  $("#ar-min").value = a?.min != null ? String(a.min).replace(".", ",") : "";
-  $("#ar-del").hidden = !a;
-  if (a) {
-    const hist = sortMoves(db.moves.filter(m => m.art === a.id));
-    $("#ar-extra").innerHTML = `<div style="display:flex;justify-content:space-between;margin-top:16px"><b>Stock hoje</b><b class="num">${qfmt(stockAt(a.id, todayISO()))} ${esc(a.unit)}</b></div>
-      <div class="grid2" style="margin-top:8px"><button class="btn" data-quick="in">▲ Entrada</button><button class="btn" data-quick="out">▼ Saída</button></div>
-      <label>Histórico (${hist.length})</label><div class="hist">${hist.map(moveHtml).join("") || `<div class="empty">Sem movimentos</div>`}</div>`;
-  } else $("#ar-extra").innerHTML = "";
-  $("#dlg-art").showModal();
-  if (!a) setTimeout(() => { if (!$("#dlg-art").contains(document.activeElement) || document.activeElement === $("#dlg-art")) $("#ar-name").focus(); }, 50);
-}
-$("#a-new").onclick = () => openArt(null);
-$("#ar-cancel").onclick = () => $("#dlg-art").close();
-$("#ar-save").onclick = () => {
-  const name = $("#ar-name").value.trim();
-  if (!name) { toast("Indica o nome do artigo"); return; }
-  if (db.articles.some(a => a.id !== artEdit && norm(a.name) === norm(name))) { toast("Já existe um artigo com esse nome"); return; }
-  const minS = $("#ar-min").value.trim(), min = minS ? parseQty(minS) : null;
-  if (minS && !(min >= 0)) { toast("Stock mínimo inválido"); return; }
-  const data = { name, cat:$("#ar-cat").value, unit:$("#ar-unit").value, ref:$("#ar-ref").value.trim(), min };
-  if (artEdit) Object.assign(artById(artEdit), data); else db.articles.push({ id:uid(), ...data });
-  save(); $("#dlg-art").close(); toast(artEdit ? "Artigo alterado" : "Artigo criado"); render();
+$("#ed-cancel").onclick = () => $("#dlg-edit").close();
+$("#ed-save").onclick = () => {
+  const it = db.items.find(i => i.id === edId), name = $("#ed-name").value.trim(), price = parsePrice($("#ed-price").value);
+  if (!name) { toast("Indica o nome"); return; }
+  if (Number.isNaN(price)) { toast("Preço inválido"); return; }
+  Object.assign(it, { name, qty:$("#ed-qty").value.trim(), price, cat:$("#ed-cat").value }); remember(it);
+  save(); $("#dlg-edit").close(); render();
 };
-$("#ar-del").onclick = () => {
-  const n = db.moves.filter(m => m.art === artEdit).length;
-  if (!confirm(n ? `Este artigo tem ${n} movimento(s), que também serão apagados. Continuar?` : "Apagar este artigo?")) return;
-  db.articles = db.articles.filter(a => a.id !== artEdit); db.moves = db.moves.filter(m => m.art !== artEdit);
-  save(); $("#dlg-art").close(); render();
-};
-$("#ar-extra").addEventListener("click", e => { const b = e.target.closest("[data-quick]"); if (!b) return;
-  const id = artEdit; $("#dlg-art").close(); openMove(null, id, b.dataset.quick); });
+$("#ed-del").onclick = () => { db.items = db.items.filter(i => i.id !== edId); save(); $("#dlg-edit").close(); render(); };
 
-/* ================= FORMULÁRIO: MOVIMENTO ================= */
-let mvType = "out", mvEdit = null;
-function setMvType(t) { mvType = t; $$(".type-toggle button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); showMvStock(); }
-function fillArtSelect(selId) {
-  const q = norm($("#mv-find").value);
-  const list = db.articles.filter(a => !q || norm(a.name + " " + a.ref + " " + a.cat).includes(q)).sort(byName);
-  $("#mv-art").innerHTML = list.map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.unit)})</option>`).join("");
-  if (selId && list.some(a => a.id === selId)) $("#mv-art").value = selId;
-  else if (list.length === 1 || (list.length && !$("#mv-art").value)) $("#mv-art").value = list[0].id;
-  showMvStock();
+/* ================= FECHAR LISTA ================= */
+function groupedHtml(items) {
+  const cats = [...new Set(items.map(i => i.cat))].sort((a, b) => catOrder(a) - catOrder(b));
+  return cats.map(c => `<b>${esc(c)}</b>` + items.filter(i => i.cat === c).map(i => { const lt = lineTotal(i);
+    return `• ${esc(itemLabel(i))}${lt != null ? ` — ${eur(lt)}` : ""}`; }).join("<br>")).join("");
 }
-function showMvStock() {
-  const a = artById($("#mv-art").value);
-  if (!a) { $("#mv-stock").textContent = db.articles.length ? "Nenhum artigo encontrado" : "Cria primeiro os artigos no separador Artigos."; return; }
-  const date = $("#mv-date").value || todayISO(), st = stockAt(a.id, date, mvEdit), q = parseQty($("#mv-qty").value);
-  let txt = `Stock em ${fmtDate(date)}: <b>${qfmt(st)} ${esc(a.unit)}</b>`;
-  if (q > 0) { const after = r3(mvType === "in" ? st + q : st - q);
-    txt += ` → depois: <b class="${after < 0 ? "c-red" : ""}">${qfmt(after)} ${esc(a.unit)}</b>`; }
-  $("#mv-stock").innerHTML = txt;
+function totalsHtml(bought, miss) {
+  const tb = sumTotal(bought), tm = sumTotal(miss), noPrice = bought.filter(i => i.price == null).length;
+  return `<div class="total-box">
+    <div class="l"><span>Vais pagar cerca de</span><span class="big">${eur(tb)}</span></div>
+    <div class="sub">${bought.length} artigo${bought.length === 1 ? "" : "s"} no carrinho${noPrice ? ` · <b>${noPrice} sem preço</b> (não entram na conta)` : ""}</div>
+    ${miss.length && tm ? `<div class="l" style="margin-top:6px"><span>Em falta (estimado)</span><span>${eur(tm)}</span></div>` : ""}
+  </div>`;
 }
-$$(".type-toggle button").forEach(b => b.onclick = () => setMvType(b.dataset.t));
-$("#mv-find").addEventListener("input", () => fillArtSelect());
-["#mv-art","#mv-qty","#mv-date"].forEach(s => $(s).addEventListener("input", showMvStock));
-function openMove(id, artId, type) {
-  const m = id ? db.moves.find(x => x.id === id) : null; mvEdit = m?.id || null;
-  $("#mv-title").textContent = m ? "Editar movimento" : "Novo movimento";
-  $("#mv-find").value = "";
-  $("#mv-date").value = m?.date || ($("#s-date").value && $("#tab-stock").classList.contains("on") ? $("#s-date").value : todayISO());
-  $("#mv-qty").value = m ? String(m.qty).replace(".", ",") : "";
-  $("#mv-note").value = m?.note || "";
-  fillArtSelect(m?.art || artId);
-  setMvType(m?.type || type || mvType);
-  $("#mv-del").hidden = !m;
-  $("#dlg-mov").showModal();
-  setTimeout(() => { const ae = document.activeElement; if (!$("#dlg-mov").contains(ae) || ae === $("#dlg-mov") || ae === $(".type-toggle button.on")) (artId || m ? $("#mv-qty") : $("#mv-find")).focus(); }, 50);
+function closeList(keepMissing) {
+  const bought = db.items.filter(i => i.done), miss = missingItems();
+  const strip = l => l.map(({ name, qty, price, cat }) => ({ name, qty, price, cat }));
+  db.history.unshift({ date:Date.now(), bought:strip(bought), missing:strip(miss), kept:keepMissing && miss.length > 0, total:sumTotal(bought) });
+  db.history = db.history.slice(0, 50);
+  db.items = keepMissing ? miss.map(i => ({ ...i, done:false })) : [];
+  save(); $("#dlg-close").close(); render(); fillProducts(false);
+  toast(keepMissing && miss.length ? `Lista fechada · ${miss.length} em falta passam para a próxima` : "Lista fechada ✓");
 }
-$("#fab").onclick = () => {
-  if (!db.articles.length) { toast("Cria primeiro um artigo"); $$("nav button")[2].click(); openArt(null); return; }
-  openMove(null);
-};
-$("#mv-cancel").onclick = () => $("#dlg-mov").close();
-$("#mv-save").onclick = () => {
-  const art = $("#mv-art").value, qty = parseQty($("#mv-qty").value), date = $("#mv-date").value || todayISO();
-  if (!art) { toast("Escolhe o artigo"); return; }
-  if (!(qty > 0)) { toast("Indica a quantidade"); return; }
-  if (mvType === "out") {
-    const st = stockAt(art, date, mvEdit);
-    if (qty > st && !confirm(`Só há ${qfmt(st)} em stock nesta data. Registar a saída na mesma (o stock fica negativo)?`)) return;
+$("#btn-close").onclick = () => {
+  if (!db.items.length) { toast("A lista está vazia"); return; }
+  const miss = missingItems(), bought = db.items.filter(i => i.done);
+  if (!miss.length) {
+    $("#cl-title").textContent = "Tudo no carrinho! 🎉";
+    $("#cl-body").innerHTML = totalsHtml(bought, []) + `<div class="sub">A lista fica guardada no histórico.</div>`;
+    $("#cl-actions").innerHTML = `<button class="btn-primary" data-cl="close">Fechar lista</button><button class="btn" data-cl="back">Voltar</button>`;
+  } else {
+    $("#cl-title").textContent = `⚠️ Falta${miss.length > 1 ? "m" : ""} ${miss.length} artigo${miss.length > 1 ? "s" : ""}`;
+    $("#cl-body").innerHTML = totalsHtml(bought, miss) + `<div class="sub">Ainda não puseste no carrinho:</div><div class="missing">${groupedHtml(miss)}</div>`;
+    $("#cl-actions").innerHTML = `<button class="btn" data-cl="back">← Voltar às compras</button>
+      <button class="btn-primary" data-cl="keep">Fechar e passar os em falta para a próxima lista</button>
+      <button class="btn-danger" data-cl="close">Fechar e esquecer os em falta</button>`;
   }
-  const data = { art, type:mvType, qty, date, note:$("#mv-note").value.trim() };
-  if (mvEdit) Object.assign(db.moves.find(x => x.id === mvEdit), data); else db.moves.push({ id:uid(), created:Date.now(), ...data });
-  save(); $("#dlg-mov").close();
-  toast(`${mvType === "in" ? "Entrada" : "Saída"}: ${qfmt(qty)} ${artById(art).unit} · ${artById(art).name}`); render();
+  $("#dlg-close").showModal();
 };
-$("#mv-del").onclick = () => { if (!confirm("Apagar este movimento?")) return;
-  db.moves = db.moves.filter(m => m.id !== mvEdit); save(); $("#dlg-mov").close(); render(); };
+$("#cl-actions").addEventListener("click", e => { const a = e.target.closest("[data-cl]")?.dataset.cl; if (!a) return;
+  if (a === "back") $("#dlg-close").close(); if (a === "keep") closeList(true); if (a === "close") closeList(false); });
+$("#btn-clear-done").onclick = () => {
+  const n = db.items.filter(i => i.done).length; if (!n) { toast("Nada no carrinho ainda"); return; }
+  if (!confirm(`Retirar da lista os ${n} artigos que já estão no carrinho (sem fechar a lista)?`)) return;
+  db.items = db.items.filter(i => !i.done); save(); render(); fillProducts(true);
+};
 
-document.addEventListener("click", e => {
-  if (e.target.closest("dialog .hist")) return;
-  const mv = e.target.closest("[data-move]"); if (mv) { openMove(mv.dataset.move); return; }
-  const ar = e.target.closest("[data-art]"); if (ar) openArt(ar.dataset.art);
+/* ================= PARTILHAR ================= */
+$("#btn-share").onclick = async () => {
+  const miss = missingItems(); if (!miss.length) { toast("Não há nada por comprar"); return; }
+  const cats = [...new Set(miss.map(i => i.cat))].sort((a, b) => catOrder(a) - catOrder(b));
+  const est = sumTotal(miss);
+  const text = "🛒 Lista de compras\n" + cats.map(c => `\n*${c}*\n` + miss.filter(i => i.cat === c).map(i => `- ${itemLabel(i)}`).join("\n")).join("\n")
+    + (est ? `\n\nEstimativa: ~${eur(est)}` : "");
+  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Lista copiada"); } }
+  catch (e) { if (e.name !== "AbortError") { try { await navigator.clipboard.writeText(text); toast("Lista copiada"); } catch { toast("Não foi possível partilhar"); } } }
+};
+
+/* ================= HISTÓRICO ================= */
+function renderHist() {
+  $("#hist").innerHTML = db.history.map((h, k) => `<div class="hist"><div class="l"><div><b>${fmtDT(h.date)}</b>
+      <div class="sub">${h.bought.length} comprado${h.bought.length === 1 ? "" : "s"}${h.total ? ` · ~${eur(h.total)}` : ""}${h.missing.length ? ` · <span style="color:var(--amber)">${h.missing.length} em falta${h.kept ? " (passaram para a lista seguinte)" : ""}</span>` : ""}</div></div>
+      <button class="btn btn-sm" data-repeat="${k}">Repetir</button></div>
+      <div class="det">${h.bought.map(i => esc(itemLabel(i))).join(", ")}${h.missing.length ? `<br><span style="color:var(--amber)">Em falta: ${h.missing.map(i => esc(itemLabel(i))).join(", ")}</span>` : ""}</div></div>`).join("")
+    || `<div class="empty">Ainda não fechaste nenhuma lista.</div>`;
+}
+$("#hist").addEventListener("click", e => {
+  const b = e.target.closest("[data-repeat]"); if (!b) return;
+  const h = db.history[+b.dataset.repeat]; let n = 0;
+  [...h.bought, ...h.missing].forEach(i => { if (!db.items.some(x => norm(x.name) === norm(i.name))) {
+    const price = db.known[norm(i.name)]?.price ?? i.price ?? null;
+    db.items.push({ id:uid(), name:i.name, qty:i.qty, price, cat:db.cats.includes(i.cat) ? i.cat : db.cats.at(-1), done:false }); n++; } });
+  save(); render(); fillProducts(true); toast(n ? `${n} artigos adicionados à lista` : "Já estavam todos na lista");
 });
 
 /* ================= DEFINIÇÕES ================= */
 function renderDef() {
-  $("#d-cats").innerHTML = db.cats.map((c, i) => `<div class="catrow" data-i="${i}"><input value="${esc(c)}"><button class="btn-danger" data-del>✕</button></div>`).join("");
-  $("#d-last").textContent = db.lastBackup ? "Última cópia: " + new Date(db.lastBackup).toLocaleString("pt-PT") : "Ainda não fizeste nenhuma cópia.";
+  $("#cats").innerHTML = db.cats.map((c, i) => `<div class="catrow" data-i="${i}"><input value="${esc(c)}">
+    <button class="btn" data-mv="-1" ${i === 0 ? "disabled" : ""}>↑</button><button class="btn" data-mv="1" ${i === db.cats.length - 1 ? "disabled" : ""}>↓</button>
+    <button class="btn-danger" data-del>✕</button></div>`).join("");
+  const cg = $("#cg-cat").value;
+  $("#cg-cat").innerHTML = catOpts(db.cats.includes(cg) ? cg : db.cats[0]);
+  $("#cg-list").value = (db.catalog[$("#cg-cat").value] || []).join("\n");
+  $("#known-count").textContent = `${Object.values(db.known).filter(k => k.price != null).length} produtos com preço memorizado`;
 }
-$("#d-cats").addEventListener("change", e => {
+$("#cg-cat").onchange = () => { $("#cg-list").value = (db.catalog[$("#cg-cat").value] || []).join("\n"); };
+$("#cg-save").onclick = () => {
+  const c = $("#cg-cat").value, seen = new Set();
+  db.catalog[c] = $("#cg-list").value.split("\n").map(s => s.trim()).filter(s => s && !seen.has(norm(s)) && seen.add(norm(s))).sort((a, b) => a.localeCompare(b, "pt"));
+  save(); render(); fillProducts(true); toast(`${db.catalog[c].length} produtos em ${c}`);
+};
+function renameCat(old, v) {
+  db.items.forEach(x => { if (x.cat === old) x.cat = v; }); Object.values(db.known).forEach(x => { if (x.cat === old) x.cat = v; });
+}
+$("#cats").addEventListener("change", e => {
   const i = +e.target.closest("[data-i]").dataset.i, old = db.cats[i], v = e.target.value.trim();
   if (!v || db.cats.some((c, j) => j !== i && c === v)) { toast("Nome inválido ou repetido"); return renderDef(); }
-  db.cats[i] = v; db.articles.forEach(a => { if (a.cat === old) a.cat = v; }); save(); render();
+  db.cats[i] = v; db.catalog[v] = db.catalog[old] || []; delete db.catalog[old]; renameCat(old, v);
+  save(); render(); fillProducts(false);
 });
-$("#d-cats").addEventListener("click", e => {
-  if (!e.target.closest("[data-del]")) return;
-  const i = +e.target.closest("[data-i]").dataset.i, c = db.cats[i], n = db.articles.filter(a => a.cat === c).length;
-  if (db.cats.length === 1) { toast("Tem de existir pelo menos uma categoria"); return; }
-  if (n && !confirm(`"${c}" tem ${n} artigo(s). Passam para "${db.cats.find(x => x !== c)}". Continuar?`)) return;
-  db.cats.splice(i, 1); db.articles.forEach(a => { if (a.cat === c) a.cat = db.cats[0]; }); save(); render();
+$("#cats").addEventListener("click", e => {
+  const row = e.target.closest("[data-i]"); if (!row) return; const i = +row.dataset.i;
+  const mv = e.target.closest("[data-mv]");
+  if (mv) { const j = i + +mv.dataset.mv; [db.cats[i], db.cats[j]] = [db.cats[j], db.cats[i]]; save(); render(); return; }
+  if (e.target.closest("[data-del]")) {
+    const c = db.cats[i], n = db.items.filter(x => x.cat === c).length;
+    if (db.cats.length === 1) { toast("Tem de existir pelo menos uma categoria"); return; }
+    const to = db.cats.includes("Outros") && c !== "Outros" ? "Outros" : db.cats.find(x => x !== c);
+    if (!confirm(`Apagar a categoria "${c}"?${n ? ` Os ${n} artigo(s) da lista passam para "${to}".` : ""} Os produtos dela passam para "${to}".`)) return;
+    db.cats.splice(i, 1); (db.catalog[c] || []).forEach(p => addToCatalog(p, to)); delete db.catalog[c]; renameCat(c, to);
+    save(); render(); fillProducts(false);
+  }
 });
-$("#d-add-cat").onclick = () => { const v = $("#d-new-cat").value.trim();
+$("#add-cat").onclick = () => { const v = $("#new-cat").value.trim();
   if (!v || db.cats.includes(v)) { toast("Nome inválido ou repetido"); return; }
-  db.cats.push(v); $("#d-new-cat").value = ""; save(); render(); };
-
-function download(name, content, type) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-const csv = rows => "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(";")).join("\r\n");
-const qcsv = v => String(r3(v)).replace(".", ",");
-$("#d-backup").onclick = () => { db.lastBackup = Date.now(); save(); download(`stock-${todayISO()}.json`, JSON.stringify(db, null, 1), "application/json"); renderDef(); };
-$("#d-csv-stock").onclick = () => { const d = $("#s-date").value || todayISO();
-  download(`stock-${d}.csv`, csv([["Artigo","Referência","Categoria","Unidade","Stock em " + fmtDate(d),"Stock mínimo"]]
-    .concat([...db.articles].sort(byName).map(a => [a.name, a.ref, a.cat, a.unit, qcsv(stockAt(a.id, d)), a.min != null ? qcsv(a.min) : ""]))), "text/csv"); };
-$("#d-csv-mov").onclick = () => download(`movimentos-${todayISO()}.csv`, csv([["Data","Tipo","Artigo","Referência","Categoria","Quantidade","Unidade","Nota"]]
-  .concat(sortMoves(db.moves).map(m => { const a = artById(m.art) || {};
-    return [m.date, m.type === "in" ? "Entrada" : "Saída", a.name, a.ref, a.cat, qcsv(m.type === "in" ? m.qty : -m.qty), a.unit, m.note]; }))), "text/csv");
-$("#d-restore").onclick = () => $("#d-file").click();
-$("#d-file").onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.articles) || !Array.isArray(d.moves)) throw 0;
-    if (!confirm(`Restaurar ${d.articles.length} artigos e ${d.moves.length} movimentos? Os dados atuais são substituídos.`)) return;
-    db = Object.assign(defaults(), d); save(); render(); toast("Cópia restaurada");
-  } catch { toast("Ficheiro inválido"); }
-  e.target.value = "";
-};
-$("#d-wipe").onclick = () => {
-  if (!confirm("Apagar TODOS os artigos e movimentos deste telemóvel?")) return;
-  if (!confirm("Tens a certeza? Não dá para desfazer.")) return;
-  localStorage.removeItem(KEY); db = defaults(); save(); render(); toast("Dados apagados");
-};
+  db.cats.push(v); db.catalog[v] = []; $("#new-cat").value = ""; save(); render(); };
+$("#clear-known").onclick = () => { if (confirm("Esquecer os preços memorizados?")) { Object.values(db.known).forEach(k => k.price = null); save(); render(); fillProducts(true); } };
+$("#backup").onclick = () => { const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type:"application/json" }));
+  a.download = `lista-compras-${new Date().toISOString().slice(0,10)}.json`; a.click(); };
+$("#restore").onclick = () => $("#file").click();
+$("#file").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.items)) throw 0;
+    if (!confirm("Substituir os dados atuais pela cópia?")) return;
+    localStorage.setItem(KEY, JSON.stringify(d)); db = load(); save(); render(); fillProducts(false); toast("Cópia restaurada"); }
+  catch { toast("Ficheiro inválido"); } e.target.value = ""; };
+$("#wipe").onclick = () => { if (!confirm("Apagar lista, histórico, produtos e categorias?")) return; localStorage.removeItem(KEY); db = defaults(); save(); render(); fillProducts(false); };
 
 /* ================= NAVEGAÇÃO ================= */
 $$("nav button").forEach(b => b.onclick = () => {
   $$("nav button").forEach(x => x.classList.toggle("on", x === b));
   $$(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
-  $("#fab").style.display = b.dataset.tab === "def" ? "none" : "";
+  document.body.classList.toggle("no-list", b.dataset.tab !== "lista");
   window.scrollTo(0, 0); render();
 });
-function render() { renderStock(); renderMov(); renderArt(); renderDef(); }
-render();
+function render() {
+  const cur = $("#in-cat").value;
+  if (!cur || !db.cats.includes(cur)) { $("#in-cat").innerHTML = catOpts(db.cats[0]); fillProducts(false); }
+  else $("#in-cat").innerHTML = catOpts(cur);
+  renderList(); renderHist(); renderDef();
+}
+render(); fillProducts(false);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
