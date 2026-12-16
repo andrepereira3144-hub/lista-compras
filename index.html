@@ -47,14 +47,14 @@
   .cat-head b { font-size:14px; } .cat-head .sub { font-size:12px; }
   .cat-head .arrow { display:inline-block; transition:transform .15s; margin-right:6px; color:var(--muted); }
   .cat.closed .arrow { transform:rotate(-90deg); } .cat.closed .rows { display:none; }
-  .cols { display:grid; grid-template-columns:38px 1fr 52px 62px 26px; gap:6px; padding:4px 10px 2px; font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; }
-  .it { display:grid; grid-template-columns:38px 1fr 52px 62px 26px; gap:6px; align-items:center; padding:6px 10px; border-top:1px solid var(--line); }
-  .it .chk { width:30px; height:30px; border:2px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; margin:auto; cursor:pointer; font-size:18px; color:#fff; padding:0; }
+  .cols { display:grid; grid-template-columns:40px 1fr 54px 64px 26px; gap:6px; padding:4px 10px 2px; font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; }
+  .it { display:grid; grid-template-columns:40px 1fr 54px 64px 26px; gap:6px; align-items:center; padding:11px 10px; min-height:62px; border-top:1px solid var(--line); }
+  .it .chk { width:32px; height:32px; border:2px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; margin:auto; cursor:pointer; font-size:18px; color:#fff; padding:0; }
   .it.on .chk { background:var(--brand); border-color:var(--brand); }
-  .it .nm { cursor:pointer; padding:6px 0; word-break:break-word; }
+  .it .nm { cursor:pointer; padding:8px 0; word-break:break-word; font-size:16px; line-height:1.3; }
   .it.on .nm { text-decoration:line-through; color:var(--muted); }
-  .it .q, .it .p { text-align:center; padding:6px 2px; font-size:14px; }
-  .it .lt { display:block; font-size:11px; color:var(--muted); }
+  .it .q, .it .p { text-align:center; padding:10px 2px; font-size:15px; }
+  .it .lt { display:block; font-size:12px; color:var(--muted); margin-top:2px; }
   .total-box { background:var(--soft); border-radius:10px; padding:10px 12px; margin:10px 0; }
   .total-box .l { display:flex; justify-content:space-between; padding:3px 0; font-size:14px; }
   .total-box .big { font-size:20px; font-weight:800; }
@@ -351,7 +351,7 @@ function renderList() {
         return `<div class="it ${i.done ? "on" : ""}" data-id="${i.id}">
         <button class="chk" data-act="toggle" aria-label="No carrinho">${i.done ? "✓" : ""}</button>
         <div class="nm" data-act="toggle">${esc(i.name)}<span class="lt">${ltText(i)}</span></div>
-        <input class="q" data-act="qty" value="${esc(i.qty)}" placeholder="1" autocomplete="off">
+        <input class="q" data-act="qty" value="${esc(i.qty)}" placeholder="1" inputmode="decimal" autocomplete="off">
         <input class="p" data-act="price" value="${priceStr(i.price)}" placeholder="—" inputmode="decimal" autocomplete="off">
         <button class="x" data-act="edit" aria-label="Editar">⋯</button></div>`; }).join("")}</div></div>`;
   }).join("") || `<div class="empty">Está tudo no carrinho 🎉</div>`;
