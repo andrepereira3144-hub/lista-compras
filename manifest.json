@@ -1,6 +1,6 @@
 {
-  "name": "Lista de Compras",
-  "short_name": "Compras",
+  "name": "A Lista do Mingus",
+  "short_name": "Lista Mingus",
   "description": "Lista de compras",
   "start_url": "./",
   "scope": "./",
