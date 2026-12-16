@@ -63,6 +63,22 @@
   .closebar { position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); padding:10px 14px; background:linear-gradient(transparent, var(--bg) 30%); z-index:4; }
   .closebar > div { max-width:640px; margin:0 auto; display:flex; gap:8px; }
   .closebar button { padding:14px; }
+  .closebar .plus { flex:0 0 58px; font-size:30px; line-height:1; padding:0; border-radius:14px; box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  dialog.sheet { margin:auto auto 0; width:100%; max-width:640px; height:88vh; max-height:88vh; border-radius:18px 18px 0 0; padding:14px 14px 0; display:none; flex-direction:column; }
+  dialog.sheet[open] { display:flex; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .sheet-body { flex:1; overflow:auto; margin:10px -14px 0; padding:0 14px calc(16px + env(safe-area-inset-bottom)); }
+  .sg { border:1px solid var(--line); border-radius:12px; margin-bottom:8px; overflow:hidden; }
+  .sg-head { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--soft); cursor:pointer; user-select:none; font-weight:700; font-size:14px; }
+  .sg-head .arrow { display:inline-block; transition:transform .15s; margin-right:6px; color:var(--muted); }
+  .sg.closed .arrow { transform:rotate(-90deg); } .sg.closed .sg-rows { display:none; }
+  .sp { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:11px 14px; border-top:1px solid var(--line); cursor:pointer; }
+  .sp .pr { font-size:12px; color:var(--muted); }
+  .sp .st { width:28px; height:28px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--brand); flex:0 0 28px; }
+  .sp.in { background:color-mix(in srgb, var(--brand) 9%, transparent); }
+  .sp.in .st { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .newrow { border:1px dashed var(--brand); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .newrow .r { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px; }
   nav { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line); display:flex; z-index:6; padding-bottom:env(safe-area-inset-bottom); }
   nav button { flex:1; color:var(--muted); padding:8px 0 10px; font-size:11px; border-radius:0; }
   nav button span { display:block; font-size:19px; margin-bottom:2px; }
@@ -96,18 +112,6 @@
 <main>
   <!-- ============ LISTA ============ -->
   <section id="tab-lista" class="tab on">
-    <div class="card">
-      <div class="add2" style="margin-top:0;grid-template-columns:1fr 1fr">
-        <div><span class="lbl-mini">Categoria</span><select id="in-cat"></select></div>
-        <div><span class="lbl-mini">Produto</span><select id="in-prod"></select></div>
-      </div>
-      <input id="in-name" placeholder="Nome do novo artigo" autocomplete="off" enterkeyhint="done" style="margin-top:8px" hidden>
-      <div class="add3">
-        <div><span class="lbl-mini">Qtd</span><input id="in-qty" class="qty-in" placeholder="1" autocomplete="off"></div>
-        <div><span class="lbl-mini">€ / un.</span><input id="in-price" class="qty-in" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
-        <div><span class="lbl-mini">&nbsp;</span><button class="btn-primary" id="in-add" style="width:100%">Adicionar</button></div>
-      </div>
-    </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px">
       <label class="check" style="margin:0;font-weight:400;color:var(--ink)"><input type="checkbox" id="hide-done"> Esconder o que já está no carrinho</label>
       <button class="btn btn-sm" id="btn-share">↗ Partilhar</button>
@@ -154,7 +158,8 @@
 
 <div class="closebar"><div>
   <button class="btn" id="btn-clear-done" style="flex:0 0 auto" title="Retirar da lista o que já está no carrinho">🧹</button>
-  <button class="btn-primary" id="btn-close" style="flex:1">✓ Fechar lista</button>
+  <button class="btn" id="btn-close" style="flex:1">✓ Fechar lista</button>
+  <button class="btn-primary plus" id="btn-add" aria-label="Adicionar artigos">+</button>
 </div></div>
 
 <nav>
@@ -163,6 +168,17 @@
   <button data-tab="def"><span>⚙</span>Definições</button>
 </nav>
 
+
+<!-- Adicionar artigos (painel) -->
+<dialog id="dlg-add" class="sheet">
+  <div class="sheet-head">
+    <h3 style="margin:0">Adicionar à lista</h3>
+    <button class="btn-primary" id="add-done">Concluído</button>
+  </div>
+  <input id="add-search" placeholder="🔍 Procurar ou escrever um artigo novo…" autocomplete="off" enterkeyhint="search">
+  <div class="sub" id="add-info" style="margin:6px 2px 0">Toca num produto para o juntar à lista. Toca outra vez para o retirar.</div>
+  <div id="add-body" class="sheet-body"></div>
+</dialog>
 
 <!-- Fechar lista -->
 <dialog id="dlg-close">
@@ -253,64 +269,88 @@ const missingItems = () => db.items.filter(i => !i.done);
 const catOrder = c => { const k = db.cats.indexOf(c); return k < 0 ? 999 : k; };
 function remember(i) { db.known[norm(i.name)] = { name:i.name, cat:i.cat, price:i.price ?? db.known[norm(i.name)]?.price ?? null }; addToCatalog(i.name, i.cat); }
 
-/* ================= ADICIONAR ================= */
-function fillProducts(keep) {
-  const cat = $("#in-cat").value, prev = keep ? $("#in-prod").value : "";
-  const inList = new Set(db.items.filter(i => !i.done).map(i => norm(i.name)));
-  const prods = db.catalog[cat] || [];
-  $("#in-prod").innerHTML = `<option value="">— escolhe —</option>` + prods.map(p => { const k = db.known[norm(p)];
-    return `<option value="${esc(p)}">${esc(p)}${k?.price != null ? " · " + priceStr(k.price) + " €" : ""}${inList.has(norm(p)) ? " ✓" : ""}</option>`; }).join("") +
-    `<option value="__new">✏️ Outro artigo…</option>`;
-  $("#in-prod").value = prev;
-  onProduct();
+/* ================= ADICIONAR (painel) =================
+   Categorias como agrupadores; tocar num produto junta-o à lista (ou retira-o, se ainda não estiver no carrinho). */
+const sheetOpen = new Set();
+let lastCat = null;
+const inList = name => db.items.find(i => norm(i.name) === norm(name));
+function renderSheet() {
+  const q = norm($("#add-search").value);
+  let html = "";
+  if (q) {
+    const exact = db.cats.some(c => (db.catalog[c] || []).some(p => norm(p) === q));
+    if (!exact) html += `<div class="newrow"><b>Adicionar «${esc($("#add-search").value.trim())}»</b><div class="sub">Artigo novo — fica guardado no catálogo da categoria escolhida.</div>
+      <div class="r"><select id="new-cat-sel">${catOpts(lastCat && db.cats.includes(lastCat) ? lastCat : db.cats.includes("Outros") ? "Outros" : db.cats[0])}</select><button class="btn-primary" id="new-add">+ Juntar</button></div></div>`;
+  }
+  db.cats.forEach(c => {
+    const prods = (db.catalog[c] || []).filter(p => !q || norm(p).includes(q));
+    if (!prods.length) return;
+    const nIn = prods.filter(p => { const i = inList(p); return i && !i.done; }).length;
+    const closed = !q && !sheetOpen.has(c);
+    html += `<div class="sg ${closed ? "closed" : ""}"><div class="sg-head" data-sg="${esc(c)}"><span><span class="arrow">▾</span>${esc(c)}</span>
+      <span class="sub">${nIn ? `<b style="color:var(--brand)">${nIn} na lista</b> · ` : ""}${prods.length}</span></div><div class="sg-rows">` +
+      prods.map(p => { const it = inList(p), on = it && !it.done, k = db.known[norm(p)];
+        return `<div class="sp ${on ? "in" : ""}" data-p="${esc(p)}" data-c="${esc(c)}"><div>${esc(p)}${k?.price != null ? `<div class="pr">${priceStr(k.price)} €</div>` : ""}</div>
+          <span class="st">${on ? "✓" : "+"}</span></div>`; }).join("") + `</div></div>`;
+  });
+  $("#add-body").innerHTML = html || `<div class="empty">Nada encontrado.</div>`;
+  const n = missingItems().length;
+  $("#add-info").textContent = n ? `${n} artigo${n > 1 ? "s" : ""} por comprar na lista. Toca num produto para juntar ou retirar.` : "Toca num produto para o juntar à lista.";
 }
-function onProduct() {
-  const v = $("#in-prod").value;
-  $("#in-name").hidden = v !== "__new";
-  if (v === "__new") { setTimeout(() => $("#in-name").focus(), 30); return; }
-  const k = v && db.known[norm(v)];
-  $("#in-price").value = k?.price != null ? priceStr(k.price) : "";
-}
-$("#in-cat").onchange = () => fillProducts(false);
-$("#in-prod").onchange = onProduct;
-function addItem() {
-  const sel = $("#in-prod").value;
-  const name = sel === "__new" ? $("#in-name").value.trim() : sel;
-  if (!name) { toast(sel === "__new" ? "Escreve o nome do artigo" : "Escolhe um produto"); (sel === "__new" ? $("#in-name") : $("#in-prod")).focus(); return; }
-  const price = parsePrice($("#in-price").value);
-  if (Number.isNaN(price)) { toast("Preço inválido"); return; }
-  const qty = $("#in-qty").value.trim(), cat = $("#in-cat").value;
-  const ex = db.items.find(i => norm(i.name) === norm(name));
-  if (ex) { ex.done = false; if (qty) ex.qty = qty; if (price != null) ex.price = price; ex.cat = cat; toast(`"${ex.name}" já estava na lista`); remember(ex); }
-  else { const it = { id:uid(), name, qty, price, cat, done:false }; db.items.push(it); remember(it); toast(`+ ${name}`); }
+function addProduct(name, cat) {
+  const ex = inList(name);
+  if (ex && !ex.done) { db.items = db.items.filter(i => i !== ex); toast(`− ${ex.name}`); }
+  else if (ex) { ex.done = false; toast(`+ ${ex.name}`); }
+  else { const it = { id:uid(), name, qty:"", price:db.known[norm(name)]?.price ?? null, cat, done:false }; db.items.push(it); remember(it); toast(`+ ${name}`); }
   db.collapsed = db.collapsed.filter(c => c !== cat);
-  $("#in-name").value = ""; $("#in-qty").value = ""; save(); render(); fillProducts(false);
+  save(); renderList(); renderSheet();
 }
-$("#in-add").onclick = addItem;
-["#in-name","#in-qty","#in-price"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addItem(); } }));
+$("#btn-add").onclick = () => { $("#add-search").value = ""; renderSheet(); $("#dlg-add").showModal(); $("#add-body").scrollTop = 0; };
+$("#add-done").onclick = () => $("#dlg-add").close();
+$("#add-search").addEventListener("input", renderSheet);
+$("#add-search").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const q = norm($("#add-search").value), all = $$("#add-body .sp");
+    const first = all.find(x => norm(x.dataset.p) === q) || all.find(x => norm(x.dataset.p).startsWith(q)) || all[0]; if (first) { first.click(); $("#add-search").value = ""; renderSheet(); } else $("#new-add")?.click(); } });
+$("#add-body").addEventListener("click", e => {
+  const h = e.target.closest("[data-sg]");
+  if (h) { if (norm($("#add-search").value)) return; const c = h.dataset.sg; sheetOpen.has(c) ? sheetOpen.delete(c) : (sheetOpen.add(c), lastCat = c); renderSheet(); return; }
+  const p = e.target.closest(".sp"); if (p) { addProduct(p.dataset.p, p.dataset.c); return; }
+  if (e.target.closest("#new-add")) {
+    const name = $("#add-search").value.trim(), cat = $("#new-cat-sel").value; if (!name) return;
+    addToCatalog(name, cat); sheetOpen.add(cat); $("#add-search").value = ""; addProduct(name, cat); $("#add-search").focus();
+  }
+});
 
 /* ================= LISTA ================= */
 $("#hide-done").onchange = e => { db.hideDone = e.target.checked; save(); renderList(); };
-function renderList() {
+function catSummary(c) {
+  const all = db.items.filter(i => i.cat === c), d = all.filter(i => i.done).length, sub = sumTotal(all);
+  return `${sub ? eur(sub) + " · " : ""}${d}/${all.length}${d === all.length ? " ✓" : ""}`;
+}
+const ltText = i => { const lt = lineTotal(i); return lt != null && qtyNum(i.qty) !== 1 ? `= ${eur(lt)}` : ""; };
+function renderHeader() {
   const total = db.items.length, done = db.items.filter(i => i.done);
   const est = sumTotal(db.items);
   $("#count").textContent = total ? `${done.length} de ${total} no carrinho${est ? " · ~" + eur(est) : ""}` : "";
   $("#bar").style.width = total ? (done.length / total * 100) + "%" : "0";
+}
+function renderList() {
+  renderHeader();
+  const total = db.items.length;
   $("#hide-done").checked = db.hideDone;
-  if (!total) { $("#list").innerHTML = `<div class="empty">A lista está vazia.<br>Escolhe a categoria e o produto em cima.</div>`; return; }
+  if (!total) { $("#list").innerHTML = `<div class="empty">A lista está vazia.<br>Toca em <b>+</b> em baixo para adicionar artigos.</div>`; return; }
   const cats = [...new Set(db.items.map(i => i.cat))].sort((a, b) => catOrder(a) - catOrder(b));
   $("#list").innerHTML = cats.map(c => {
-    const all = db.items.filter(i => i.cat === c), d = all.filter(i => i.done).length, sub = sumTotal(all);
+    const all = db.items.filter(i => i.cat === c);
     const shown = all.filter(i => !db.hideDone || !i.done).sort((a, b) => a.done - b.done || a.name.localeCompare(b.name, "pt"));
     if (!shown.length) return "";
     const closed = db.collapsed.includes(c);
     return `<div class="cat ${closed ? "closed" : ""}"><div class="cat-head" data-cat="${esc(c)}"><b><span class="arrow">▾</span>${esc(c)}</b>
-      <span class="sub">${sub ? eur(sub) + " · " : ""}${d}/${all.length}${d === all.length ? " ✓" : ""}</span></div>
+      <span class="sub cs" data-cs="${esc(c)}">${catSummary(c)}</span></div>
       <div class="rows"><div class="cols"><span style="text-align:center">🛒</span><span>Artigo</span><span style="text-align:center">Qtd</span><span style="text-align:center">€/un.</span><span></span></div>
-      ${shown.map(i => { const lt = lineTotal(i);
+      ${shown.map(i => {
         return `<div class="it ${i.done ? "on" : ""}" data-id="${i.id}">
         <button class="chk" data-act="toggle" aria-label="No carrinho">${i.done ? "✓" : ""}</button>
-        <div class="nm" data-act="toggle">${esc(i.name)}${lt != null && qtyNum(i.qty) !== 1 ? `<span class="lt">= ${eur(lt)}</span>` : ""}</div>
+        <div class="nm" data-act="toggle">${esc(i.name)}<span class="lt">${ltText(i)}</span></div>
         <input class="q" data-act="qty" value="${esc(i.qty)}" placeholder="1" autocomplete="off">
         <input class="p" data-act="price" value="${priceStr(i.price)}" placeholder="—" inputmode="decimal" autocomplete="off">
         <button class="x" data-act="edit" aria-label="Editar">⋯</button></div>`; }).join("")}</div></div>`;
@@ -328,8 +368,13 @@ $("#list").addEventListener("change", e => {
   const row = e.target.closest(".it"); if (!row) return;
   const it = db.items.find(i => i.id === row.dataset.id);
   if (e.target.matches(".q")) it.qty = e.target.value.trim();
-  if (e.target.matches(".p")) { const p = parsePrice(e.target.value); if (Number.isNaN(p)) { toast("Preço inválido"); renderList(); return; } it.price = p; remember(it); }
-  save(); renderList(); fillProducts(true);
+  if (e.target.matches(".p")) { const p = parsePrice(e.target.value); if (Number.isNaN(p)) { toast("Preço inválido"); e.target.value = priceStr(it.price); return; }
+    it.price = p; remember(it); e.target.value = priceStr(p); }
+  save();
+  // atualiza só os totais, sem redesenhar a lista (para não perder o campo onde estás a escrever)
+  row.querySelector(".lt").textContent = ltText(it);
+  const cs = [...$$(".cs")].find(x => x.dataset.cs === it.cat); if (cs) cs.textContent = catSummary(it.cat);
+  renderHeader();
 });
 
 /* ================= EDITAR ================= */
@@ -369,7 +414,7 @@ function closeList(keepMissing) {
   db.history.unshift({ date:Date.now(), bought:strip(bought), missing:strip(miss), kept:keepMissing && miss.length > 0, total:sumTotal(bought) });
   db.history = db.history.slice(0, 50);
   db.items = keepMissing ? miss.map(i => ({ ...i, done:false })) : [];
-  save(); $("#dlg-close").close(); render(); fillProducts(false);
+  save(); $("#dlg-close").close(); render(); 
   toast(keepMissing && miss.length ? `Lista fechada · ${miss.length} em falta passam para a próxima` : "Lista fechada ✓");
 }
 $("#btn-close").onclick = () => {
@@ -393,7 +438,7 @@ $("#cl-actions").addEventListener("click", e => { const a = e.target.closest("[d
 $("#btn-clear-done").onclick = () => {
   const n = db.items.filter(i => i.done).length; if (!n) { toast("Nada no carrinho ainda"); return; }
   if (!confirm(`Retirar da lista os ${n} artigos que já estão no carrinho (sem fechar a lista)?`)) return;
-  db.items = db.items.filter(i => !i.done); save(); render(); fillProducts(true);
+  db.items = db.items.filter(i => !i.done); save(); render(); 
 };
 
 /* ================= PARTILHAR ================= */
@@ -421,7 +466,7 @@ $("#hist").addEventListener("click", e => {
   [...h.bought, ...h.missing].forEach(i => { if (!db.items.some(x => norm(x.name) === norm(i.name))) {
     const price = db.known[norm(i.name)]?.price ?? i.price ?? null;
     db.items.push({ id:uid(), name:i.name, qty:i.qty, price, cat:db.cats.includes(i.cat) ? i.cat : db.cats.at(-1), done:false }); n++; } });
-  save(); render(); fillProducts(true); toast(n ? `${n} artigos adicionados à lista` : "Já estavam todos na lista");
+  save(); render();  toast(n ? `${n} artigos adicionados à lista` : "Já estavam todos na lista");
 });
 
 /* ================= DEFINIÇÕES ================= */
@@ -438,7 +483,7 @@ $("#cg-cat").onchange = () => { $("#cg-list").value = (db.catalog[$("#cg-cat").v
 $("#cg-save").onclick = () => {
   const c = $("#cg-cat").value, seen = new Set();
   db.catalog[c] = $("#cg-list").value.split("\n").map(s => s.trim()).filter(s => s && !seen.has(norm(s)) && seen.add(norm(s))).sort((a, b) => a.localeCompare(b, "pt"));
-  save(); render(); fillProducts(true); toast(`${db.catalog[c].length} produtos em ${c}`);
+  save(); render();  toast(`${db.catalog[c].length} produtos em ${c}`);
 };
 function renameCat(old, v) {
   db.items.forEach(x => { if (x.cat === old) x.cat = v; }); Object.values(db.known).forEach(x => { if (x.cat === old) x.cat = v; });
@@ -447,7 +492,7 @@ $("#cats").addEventListener("change", e => {
   const i = +e.target.closest("[data-i]").dataset.i, old = db.cats[i], v = e.target.value.trim();
   if (!v || db.cats.some((c, j) => j !== i && c === v)) { toast("Nome inválido ou repetido"); return renderDef(); }
   db.cats[i] = v; db.catalog[v] = db.catalog[old] || []; delete db.catalog[old]; renameCat(old, v);
-  save(); render(); fillProducts(false);
+  save(); render(); 
 });
 $("#cats").addEventListener("click", e => {
   const row = e.target.closest("[data-i]"); if (!row) return; const i = +row.dataset.i;
@@ -459,13 +504,13 @@ $("#cats").addEventListener("click", e => {
     const to = db.cats.includes("Outros") && c !== "Outros" ? "Outros" : db.cats.find(x => x !== c);
     if (!confirm(`Apagar a categoria "${c}"?${n ? ` Os ${n} artigo(s) da lista passam para "${to}".` : ""} Os produtos dela passam para "${to}".`)) return;
     db.cats.splice(i, 1); (db.catalog[c] || []).forEach(p => addToCatalog(p, to)); delete db.catalog[c]; renameCat(c, to);
-    save(); render(); fillProducts(false);
+    save(); render(); 
   }
 });
 $("#add-cat").onclick = () => { const v = $("#new-cat").value.trim();
   if (!v || db.cats.includes(v)) { toast("Nome inválido ou repetido"); return; }
   db.cats.push(v); db.catalog[v] = []; $("#new-cat").value = ""; save(); render(); };
-$("#clear-known").onclick = () => { if (confirm("Esquecer os preços memorizados?")) { Object.values(db.known).forEach(k => k.price = null); save(); render(); fillProducts(true); } };
+$("#clear-known").onclick = () => { if (confirm("Esquecer os preços memorizados?")) { Object.values(db.known).forEach(k => k.price = null); save(); render();  } };
 $("#backup").onclick = () => { const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type:"application/json" }));
   a.download = `lista-compras-${new Date().toISOString().slice(0,10)}.json`; a.click(); };
@@ -473,9 +518,9 @@ $("#restore").onclick = () => $("#file").click();
 $("#file").onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.items)) throw 0;
     if (!confirm("Substituir os dados atuais pela cópia?")) return;
-    localStorage.setItem(KEY, JSON.stringify(d)); db = load(); save(); render(); fillProducts(false); toast("Cópia restaurada"); }
+    localStorage.setItem(KEY, JSON.stringify(d)); db = load(); save(); render();  toast("Cópia restaurada"); }
   catch { toast("Ficheiro inválido"); } e.target.value = ""; };
-$("#wipe").onclick = () => { if (!confirm("Apagar lista, histórico, produtos e categorias?")) return; localStorage.removeItem(KEY); db = defaults(); save(); render(); fillProducts(false); };
+$("#wipe").onclick = () => { if (!confirm("Apagar lista, histórico, produtos e categorias?")) return; localStorage.removeItem(KEY); db = defaults(); save(); render();  };
 
 /* ================= NAVEGAÇÃO ================= */
 $$("nav button").forEach(b => b.onclick = () => {
@@ -484,13 +529,8 @@ $$("nav button").forEach(b => b.onclick = () => {
   document.body.classList.toggle("no-list", b.dataset.tab !== "lista");
   window.scrollTo(0, 0); render();
 });
-function render() {
-  const cur = $("#in-cat").value;
-  if (!cur || !db.cats.includes(cur)) { $("#in-cat").innerHTML = catOpts(db.cats[0]); fillProducts(false); }
-  else $("#in-cat").innerHTML = catOpts(cur);
-  renderList(); renderHist(); renderDef();
-}
-render(); fillProducts(false);
+function render() { renderList(); renderHist(); renderDef(); if ($("#dlg-add").open) renderSheet(); }
+render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>

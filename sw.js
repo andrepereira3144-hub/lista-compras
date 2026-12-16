@@ -1,6 +1,6 @@
 // Service worker: guarda a app em cache para funcionar offline.
 // Sempre que alterares ficheiros, sobe o número da versão para forçar atualização.
-const CACHE = "compras-v2";
+const CACHE = "compras-v3";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
